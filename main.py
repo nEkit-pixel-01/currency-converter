@@ -18,7 +18,11 @@ def convert_endpoint(amount: float, from_currency: str, to_currency: str):
 
 @app.get("/currencies")
 def currencies_endpoint():
-    return {"currencies": list_currencies()}
+    try:
+        currencies = list_currencies()
+    except requests.RequestException:
+        raise HTTPException(status_code = 503, detail = "Сервис курсов недоступен")
+    return {"currencies": currencies}
 
 @app.get("/history")                              # 3. новый эндпоинт
 def history_endpoint(limit: int = 10):
