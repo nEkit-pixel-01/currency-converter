@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from converter import convert, list_currencies
 from db import save_conversion, get_history      # 1. новый импорт
 import requests
@@ -25,5 +25,5 @@ def currencies_endpoint():
     return {"currencies": currencies}
 
 @app.get("/history")                              # 3. новый эндпоинт
-def history_endpoint(limit: int = 10):
+def history_endpoint(limit: int = Query(10, ge = 1, le = 100)):
     return {"history": get_history(limit)}
