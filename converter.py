@@ -7,11 +7,9 @@ def get_rate(from_currency, to_currency):
 
 def convert(amount, from_currency, to_currency):
     if not isinstance(amount, (int, float)):
-        print("Ошибка: введите число")
-        return None
+        raise ValueError("Сумма должна быть числом")
     if amount < 0:
-        print("Введите положительное число")
-        return None
+        raise ValueError("Сумма не может быть отрицательной")
     rate = get_rate(from_currency, to_currency)
     result = amount * rate
     return round(result, 2)
@@ -23,9 +21,11 @@ def list_currencies():
 
 if __name__ == "__main__":
     print("Доступные валюты:", list_currencies())
-    amount = float(input("Введите сумму: "))
-    from_curr = input("Из какой валюты: ").upper()
-    to_curr = input("В какую валюту: ").upper()
-    result = convert(amount, from_curr, to_curr)
-    if result is not None:
+    try:
+        amount = float(input("Введите сумму: "))
+        from_curr = input("Из какой валюты: ").upper()
+        to_curr = input("В какую валюту: ").upper()
+        result = convert(amount, from_curr, to_curr)
         print(f"Результат: {result}")
+    except ValueError as e:
+        print(f"Ошибка: {e}")
