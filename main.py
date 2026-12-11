@@ -1,13 +1,19 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from converter import convert, list_currencies
 from db import save_conversion, get_history      # 1. новый импорт
+import requests
 
 app = FastAPI()
 
 @app.get("/convert")
 def convert_endpoint(amount: float, from_currency: str, to_currency: str):
-    result = convert(amount, from_currency, to_currency)
-    save_conversion(from_currency, to_currency, amount, result)   # 2. сохраняем после расчёта
+    try:
+        result = convert(amount, from_currency, to_currency)
+    except ValueError as e:
+        raise HTTPException(status_code = 400, detail = str(e))
+    except requests.RequestException:
+        raise HTTPException(status_code = 503, detail = "Сервис курсов недоступен")
+    save_conversion(from_currency, to_currency, amount, result)
     return {"result": result}
 
 @app.get("/currencies")
