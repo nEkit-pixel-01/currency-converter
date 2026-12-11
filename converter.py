@@ -1,7 +1,8 @@
 import requests
 
 def get_rate(from_currency, to_currency):
-    response = requests.get(f"https://api.exchangerate-api.com/v4/latest/{from_currency}")
+    response = requests.get(f"https://api.exchangerate-api.com/v4/latest/{from_currency}", timeout = 5)
+    response.raise_for_status()
     data = response.json()
     return data["rates"][to_currency]
 
@@ -15,13 +16,14 @@ def convert(amount, from_currency, to_currency):
     return round(result, 2)
 
 def list_currencies():
-    response = requests.get("https://api.exchangerate-api.com/v4/latest/USD")
+    response = requests.get("https://api.exchangerate-api.com/v4/latest/USD", timeout = 5)
+    response.raise_for_status()
     data = response.json()
     return sorted(data["rates"].keys())
 
 if __name__ == "__main__":
-    print("Доступные валюты:", list_currencies())
     try:
+        print("Доступные валюты:", list_currencies())
         amount = float(input("Введите сумму: "))
         from_curr = input("Из какой валюты: ").upper()
         to_curr = input("В какую валюту: ").upper()
@@ -29,3 +31,5 @@ if __name__ == "__main__":
         print(f"Результат: {result}")
     except ValueError as e:
         print(f"Ошибка: {e}")
+    except requests.RequestException as e:
+        print(f"Сервис курсов недоступен: {e}")
