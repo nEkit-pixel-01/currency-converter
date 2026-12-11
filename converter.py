@@ -2,8 +2,12 @@ import requests
 
 def get_rate(from_currency, to_currency):
     response = requests.get(f"https://api.exchangerate-api.com/v4/latest/{from_currency}", timeout = 5)
+    if response.status_code == 404:
+        raise ValueError(f"Неизвестная исходная валюта: {from_currency}")
     response.raise_for_status()
     data = response.json()
+    if to_currency not in data["rates"]:
+        raise ValueError(f"Неизвестная валюта назначения: {to_currency}")
     return data["rates"][to_currency]
 
 def convert(amount, from_currency, to_currency):
